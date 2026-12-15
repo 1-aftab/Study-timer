@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 108 108" role="img" aria-label="Study Timer open book logo">
+  <rect width="108" height="108" rx="25" fill="#000"/>
+  <path fill="#fff" d="M30 32C39 29 47 31 54 36C61 31 69 29 78 32V70C69 67 61 69 54 74C47 69 39 67 30 70Z"/>
+  <path d="M54 38V70M36 40C40 39 44 40 47 41M36 47C40 46 44 47 47 48M61 41C64 40 68 39 72 40M61 48C64 47 68 46 72 47" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+</svg>
