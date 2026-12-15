@@ -10,7 +10,7 @@ import org.json.JSONObject
 
 private val Context.store by preferencesDataStore("study_timer")
 object Keys {
-    val theme = stringPreferencesKey("theme"); val setup = booleanPreferencesKey("setup")
+    val theme = stringPreferencesKey("theme"); val setup = booleanPreferencesKey("setup"); val autoRotate = booleanPreferencesKey("auto_rotate")
     val timerDefault = intPreferencesKey("timer_default"); val studyDefault = intPreferencesKey("study_default")
     val sound = booleanPreferencesKey("sound"); val vibrate = booleanPreferencesKey("vibrate")
     val running = booleanPreferencesKey("running"); val end = longPreferencesKey("end"); val remaining = longPreferencesKey("remaining")

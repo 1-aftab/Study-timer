@@ -1,6 +1,8 @@
 package com.studytimer.ui
 
+import android.app.Activity
 import android.app.AlarmManager
+import android.content.pm.ActivityInfo
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -14,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -42,6 +45,11 @@ private fun records(raw: String): List<org.json.JSONObject> = try { val a = JSON
     val p by store.data.collectAsState(initial = null)
     val prefs = p ?: return
     val dark = prefs[Keys.theme] != "white"
+    val activity = context as? Activity
+    val autoRotate = prefs[Keys.autoRotate] ?: true
+    LaunchedEffect(activity, autoRotate) {
+        activity?.requestedOrientation = if (autoRotate) ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    }
     MaterialTheme(colorScheme = if (dark) blackScheme else whiteScheme) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             if (prefs[Keys.setup] != true) {
@@ -64,7 +72,7 @@ private fun records(raw: String): List<org.json.JSONObject> = try { val a = JSON
 }
 
 @Composable private fun MainContent(store: Store, p: Preferences) {
-    val context = LocalContext.current; val scope = rememberCoroutineScope(); var tab by remember { mutableStateOf("Home") }; var now by remember { mutableLongStateOf(0) }
+    val context = LocalContext.current; val scope = rememberCoroutineScope(); var tab by rememberSaveable { mutableStateOf("Home") }; var now by remember { mutableLongStateOf(0) }
     LaunchedEffect(Unit) { while (true) { now = SystemClock.elapsedRealtime(); delay(100) } }
     val remaining = remember(p, now) { Store.remaining(p) }
     LaunchedEffect(p, remaining) { if (p[Keys.running] == true && remaining <= 0) TimerEngine.finish(context) }
@@ -108,7 +116,7 @@ private fun records(raw: String): List<org.json.JSONObject> = try { val a = JSON
                         if (remaining > 0) Button(onClick = { scope.launch { if (p[Keys.running] == true) TimerEngine.pause(context) else TimerEngine.resume(context) } }) { Text(if (p[Keys.running] == true) "Pause" else "Resume") }
                         OutlinedButton(onClick = { scope.launch { TimerEngine.cancel(context) } }, enabled = remaining > 0) { Text(if (study) "End session" else "Cancel") }
                     }
-                    var hours by remember { mutableStateOf("0") }; var minutes by remember(tab) { mutableStateOf((if (study) p[Keys.studyDefault] ?: 25 else p[Keys.timerDefault] ?: 25).toString()) }; var seconds by remember { mutableStateOf("0") }; var label by remember { mutableStateOf("") }
+                    var hours by rememberSaveable(tab) { mutableStateOf("0") }; var minutes by rememberSaveable(tab) { mutableStateOf((if (study) p[Keys.studyDefault] ?: 25 else p[Keys.timerDefault] ?: 25).toString()) }; var seconds by rememberSaveable(tab) { mutableStateOf("0") }; var label by rememberSaveable(tab) { mutableStateOf("") }
                     if (study) OutlinedTextField(label, { label = it }, label = { Text("Subject (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         NumberField("Hours", hours, { hours = it }, Modifier.weight(1f)); NumberField("Minutes", minutes, { minutes = it }, Modifier.weight(1f)); NumberField("Seconds", seconds, { seconds = it }, Modifier.weight(1f))
@@ -145,6 +153,13 @@ private fun records(raw: String): List<org.json.JSONObject> = try { val a = JSON
 @Composable private fun SettingsScreen(store: Store, p: Preferences) {
     val scope = rememberCoroutineScope(); Title("Settings"); Text("Appearance", style = MaterialTheme.typography.titleMedium)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("black", "white").forEach { theme -> OutlinedButton(onClick = { scope.launch { store.edit { it[Keys.theme] = theme } } }) { Text(theme.replaceFirstChar { it.uppercase() } + if (p[Keys.theme] == theme) " ✓" else "") } } }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("Allow screen rotation")
+            Text("Show the timer in portrait or landscape", style = MaterialTheme.typography.bodySmall)
+        }
+        Switch(p[Keys.autoRotate] ?: true, { value -> scope.launch { store.edit { it[Keys.autoRotate] = value } } })
+    }
     Text("Timer preferences", style = MaterialTheme.typography.titleMedium)
     var timer by remember { mutableStateOf((p[Keys.timerDefault] ?: 25).toString()) }; var study by remember { mutableStateOf((p[Keys.studyDefault] ?: 25).toString()) }
     NumberField("Default timer minutes", timer, { timer = it; it.toIntOrNull()?.takeIf { n -> n > 0 }?.let { n -> scope.launch { store.edit { x -> x[Keys.timerDefault] = n } } } })
@@ -152,6 +167,6 @@ private fun records(raw: String): List<org.json.JSONObject> = try { val a = JSON
     Row(verticalAlignment = Alignment.CenterVertically) { Text("Completion sound", Modifier.weight(1f)); Switch(p[Keys.sound] ?: true, { value -> scope.launch { store.edit { it[Keys.sound] = value } } }) }
     Row(verticalAlignment = Alignment.CenterVertically) { Text("Vibration", Modifier.weight(1f)); Switch(p[Keys.vibrate] ?: true, { value -> scope.launch { store.edit { it[Keys.vibrate] = value } } }) }
     Text("Alert sound and vibration are also controlled by Android notification settings.")
-    OutlinedButton(onClick = { scope.launch { store.edit { x -> x.remove(Keys.theme); x.remove(Keys.setup); x.remove(Keys.timerDefault); x.remove(Keys.studyDefault); x.remove(Keys.sound); x.remove(Keys.vibrate) } } }) { Text("Reset preferences") }
-    Text("Study Timer · Version 1.0.0")
+    OutlinedButton(onClick = { scope.launch { store.edit { x -> x.remove(Keys.theme); x.remove(Keys.setup); x.remove(Keys.autoRotate); x.remove(Keys.timerDefault); x.remove(Keys.studyDefault); x.remove(Keys.sound); x.remove(Keys.vibrate) } } }) { Text("Reset preferences") }
+    Text("Study Timer · Version 1.0.1")
 }
