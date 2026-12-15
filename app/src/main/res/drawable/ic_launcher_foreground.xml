@@ -1,7 +1,8 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF" android:pathData="M54,28a26,26 0,1 0,0 52a26,26 0,1 0,0 -52M54,33a21,21 0,1 1,0 42a21,21 0,1 1,0 -42" android:fillType="evenOdd"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M52,39h4v14.2l10,6l-2,3.5l-12,-7.2z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M48,21h12v4h-12z"/>
+    <!-- An open book: two pages and a center fold, kept inside the adaptive-icon safe area. -->
+    <path android:fillColor="#FFFFFF" android:pathData="M30,32 C39,29 47,31 54,36 C61,31 69,29 78,32 L78,70 C69,67 61,69 54,74 C47,69 39,67 30,70 Z" />
+    <path android:strokeColor="#000000" android:strokeWidth="2.5" android:strokeLineCap="round" android:fillColor="@android:color/transparent" android:pathData="M54,38 L54,70" />
+    <path android:strokeColor="#000000" android:strokeWidth="2" android:strokeLineCap="round" android:fillColor="@android:color/transparent" android:pathData="M36,40 C40,39 44,40 47,41 M36,47 C40,46 44,47 47,48 M61,41 C64,40 68,39 72,40 M61,48 C64,47 68,46 72,47" />
 </vector>

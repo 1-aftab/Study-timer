@@ -1,34 +1,102 @@
-# Study Timer
+<div align="center">
+  <img src="docs/logo.svg" width="120" alt="Study Timer open book logo" />
+  <h1>Study Timer</h1>
+  <p><strong>A quiet space to focus, one session at a time.</strong></p>
+  <p>A minimal, native Android timer for studying without the clutter.</p>
+  <p>
+    <a href="https://github.com/1-aftab/Study-timer/releases/latest"><img src="https://img.shields.io/badge/Download-Android%20APK-3DDC84?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Download Android APK" /></a>
+    <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Android 8.0 and newer" />
+    <img src="https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?style=for-the-badge&amp;logo=kotlin&amp;logoColor=white" alt="Kotlin 2.0.21" />
+    <img src="https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=for-the-badge&amp;logo=jetpackcompose&amp;logoColor=white" alt="Jetpack Compose" />
+  </p>
+  <p><a href="#download">Download</a> · <a href="#features">Features</a> · <a href="#technology">Technology</a> · <a href="#building-from-source">Build</a> · <a href="#releases">Releases</a></p>
+</div>
 
-A minimal native Android timer, built with Kotlin and Jetpack Compose. Settings and timer state are stored locally with DataStore; no account or network service is used.
+---
 
-## Build
+## Download
 
-Open the project in Android Studio with JDK 17 and Android SDK 35 installed, or run `./gradlew assembleDebug`. The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. Android 8.0 (API 26) or newer is required. For a release build run `./gradlew lint test assembleRelease`.
+1. Open the [latest GitHub Release](https://github.com/1-aftab/Study-timer/releases/latest).
+2. Under **Assets**, download the `StudyTimer-<version>.apk` file (not a source-code archive).
+3. Open the downloaded file on your Android phone or tablet. Allow installation from that source if Android asks.
 
-The release build currently uses the Android debug signing configuration to produce an installable APK. The automatically generated debug key on CI is **not** a production signing key and may change between runs, preventing upgrades. Configure a persistent, securely stored release signing key before distributing production builds.
+> [!IMPORTANT]
+> The APK requires **Android 8.0 (API 26) or newer**. Releases currently use a CI-generated debug signing key, which can change between builds. If Android refuses an update because the signatures differ, uninstalling the old app first will **delete its local history and settings**. Do not uninstall unless you accept that data loss.
+
+## Features
+
+| Focus | What you can do |
+| :--- | :--- |
+| **Countdown** | Start a custom timer or a quick preset; pause, resume or cancel. |
+| **Stopwatch** | Track elapsed time, pause and record laps. |
+| **Study sessions** | Add an optional subject and track completed or ended sessions. |
+| **History** | See local session history, study time and simple statistics. |
+| **Appearance** | Choose pure black or white, and allow portrait and landscape rotation. |
+| **Alerts** | Use completion notifications with sound and vibration preferences. |
+
+No account, cloud sync or ads. Settings and session data stay on the device.
+
+> [!NOTE]
+> Custom alert sound selection, configurable alert duration, timer reset, a keep-awake option and automated tests are not implemented yet. This is an early release and has not been verified on physical devices.
+
+## Technology
+
+| Layer | Built with |
+| :--- | :--- |
+| Language | Kotlin 2.0.21 |
+| Interface | Jetpack Compose & Material 3 |
+| Platform | Native Android · min API 26 · target/compile API 35 |
+| Storage | DataStore Preferences (local settings, state and session history) |
+| Timing & alerts | `SystemClock.elapsedRealtime`, AlarmManager, foreground service and Android notifications |
+| Build | Gradle Kotlin DSL · Android Gradle Plugin 8.7.3 · JDK 17 |
+
+## Building from source
+
+Install **Android Studio**, **JDK 17** and **Android SDK Platform 35**, then open the project in Android Studio. To build from a terminal:
+
+```bash
+./gradlew assembleDebug
+```
+
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. For the release checks and APK:
+
+```bash
+./gradlew lint test assembleRelease
+```
+
+## Timing, permissions & reliability
+
+Countdowns use an elapsed-realtime deadline, a foreground-service notification and an alarm rather than a UI-only counter. Android may delay an inexact alarm when exact alarm access is unavailable. On reboot, an active countdown is safely terminated; force-stopping the app prevents alarms from firing until the app is opened again.
+
+| Permission | Why it is used |
+| :--- | :--- |
+| Notifications (Android 13+) | Display timer and completion notifications. |
+| Exact alarms | Reduce completion delays while the device is idle, where access is granted. |
+| Foreground service | Keep a user-started timer visible and active in the background. |
+| Vibration | Vibrate for a completion alert when enabled. |
+| Boot completed | Safely clear a running countdown after a restart. |
+
+> [!WARNING]
+> Notification permissions, notification channels, Do Not Disturb, device vibration and battery restrictions can suppress or delay alerts. Test on your device before relying on the timer for important alerts.
 
 ## Releases
 
-Push a version tag to build and publish the APK directly to GitHub Releases, without Actions artifacts:
+The [Android release workflow](.github/workflows/android-release.yml) runs checks, builds an APK and uploads it **directly to GitHub Releases**, not Actions artifacts. To trigger a release, push a version tag:
 
-```sh
+```bash
 git tag v1.0.0
 git push origin v1.0.0
 ```
 
-The workflow creates the release or replaces the APK on an existing release. The repository's Actions settings must allow the workflow's `GITHUB_TOKEN` to write contents. The APK is named `StudyTimer-v1.0.0.apk`.
+Use a new version tag for each release. The workflow creates a release or replaces the APK on an existing release. Repository Actions settings must allow the `GITHUB_TOKEN` to write contents. Configure a persistent, securely stored production signing key before distributing builds intended for dependable updates.
 
-## Timer behavior and limitations
+## Project layout
 
-Countdowns use elapsed realtime and an absolute deadline, an ongoing foreground-service notification, and an elapsed-realtime alarm. Grant notifications on Android 13+ and exact alarm access when offered. If exact alarms are unavailable, an inexact allow-while-idle alarm is used and can be delayed. Android notification channels, device sound/vibration settings, Do Not Disturb, and battery restrictions can suppress or delay alerts; force-stopping the app prevents its alarms until the app is opened again. On reboot, an active countdown is safely terminated rather than resumed. Stopwatch timing is monotonic while the device remains booted.
-
-This is an initial implementation, not a fully verified production release: it has not been compiled or tested on an Android device in the current environment. Custom sound selection and configurable alert duration are not implemented; completion alerts use system notification-channel behavior. Timer reset, a keep-awake option, and automated tests are also not yet implemented. Please validate background execution, notification actions, reboot, Doze, and permission behavior on target devices before relying on it for important alerts.
-
-## Screen rotation
-
-Settings → Allow screen rotation lets the app follow the device's rotation setting in portrait and landscape. Turn it off to request portrait. Some Android versions, large-screen devices, or device manufacturers may override an app's orientation request. If the screen does not rotate, check the device's own auto-rotate setting.
-
-## Installation
-
-Download the `.apk` release asset (not the source archive), open it in your device's file manager, and allow installation from that source if Android asks. This app requires Android 8 or newer. If an older Study Timer build was signed with a different debug key, Android cannot upgrade it: uninstalling the old app first removes its local history and settings. Avoid uninstalling unless you accept that data loss. Other installation errors can have different causes; note the exact message and Android version.
+```text
+app/src/main/java/com/studytimer/
+├── data/        Local preferences, timer state and session history
+├── timer/       Timer engine, service and alarm receivers
+├── ui/          Compose screens and reusable components
+└── MainActivity.kt
+.github/workflows/  Android checks and release publishing
+```

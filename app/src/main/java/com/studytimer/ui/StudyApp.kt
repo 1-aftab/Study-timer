@@ -3,6 +3,9 @@ package com.studytimer.ui
 import android.app.Activity
 import android.content.pm.ActivityInfo
 import android.os.SystemClock
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -46,11 +49,19 @@ private val destinations = listOf(
     LaunchedEffect(autoRotate) {
         (context as? Activity)?.requestedOrientation = if (autoRotate) ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
     }
-    MaterialTheme(colorScheme = if (prefs[Keys.theme] == "white") light else dark) {
+    val isLight = prefs[Keys.theme] == "white"
+    LaunchedEffect(isLight) {
+        (context as? ComponentActivity)?.enableEdgeToEdge(
+            statusBarStyle = if (isLight) SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) else SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = if (isLight) SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) else SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        )
+    }
+    MaterialTheme(colorScheme = if (isLight) light else dark) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
             if (prefs[Keys.setup] != true) {
                 var choice by rememberSaveable { mutableStateOf("black") }
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
+                Column(Modifier.fillMaxSize().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
                     Spacer(Modifier.height(32.dp))
                     StatusPill("WELCOME TO STUDY TIMER")
                     Spacer(Modifier.height(22.dp))
@@ -89,7 +100,7 @@ private val destinations = listOf(
                     }
                 }
                 if (landscape) {
-                    Row(Modifier.fillMaxSize().navigationBarsPadding()) {
+                    Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))) {
                         NavigationRail(containerColor = MaterialTheme.colorScheme.surface) {
                             destinations.forEach { item -> NavigationRailItem(selected = tab == item.name || (tab == "Stopwatch" && item.name == "Home"), onClick = { tab = item.name }, icon = { Icon(item.icon, null) }, label = { Text(item.name) }) }
                         }
@@ -103,6 +114,7 @@ private val destinations = listOf(
                         }
                     }
                 }
+            }
             }
         }
     }

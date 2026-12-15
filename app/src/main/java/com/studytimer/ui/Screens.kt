@@ -251,7 +251,7 @@ private fun weekStart(): Long = Calendar.getInstance().apply { set(Calendar.DAY_
         HorizontalDivider(Modifier.padding(vertical = 14.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .45f))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             IconBadge(Icons.Outlined.Info)
-            Column { Text("About Study Timer", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium); Spacer(Modifier.height(3.dp)); Text("A quiet space to focus · Version 1.0.2", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            Column { Text("About Study Timer", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium); Spacer(Modifier.height(3.dp)); Text("A quiet space to focus · Version 1.0.3", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     }
     if (confirmReset) AlertDialog(onDismissRequest = { confirmReset = false }, title = { Text("Reset preferences?") }, text = { Text("Theme, rotation, durations and alert preferences will be reset. Your session history will stay.") }, confirmButton = { TextButton(onClick = { scope.launch { store.edit { x -> x.remove(Keys.theme); x.remove(Keys.setup); x.remove(Keys.autoRotate); x.remove(Keys.timerDefault); x.remove(Keys.studyDefault); x.remove(Keys.sound); x.remove(Keys.vibrate) } }; confirmReset = false }) { Text("Reset") } }, dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Cancel") } })
