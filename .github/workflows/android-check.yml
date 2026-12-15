@@ -1,7 +1,7 @@
 name: Android checks
 on:
   push:
-    branches: ['arena/36477b65-study-timer']
+    branches: ['**']
   pull_request:
 permissions:
   contents: read
